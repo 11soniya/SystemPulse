@@ -1,0 +1,39 @@
+groups:
+  - name: recording_rules
+    interval: 30s
+    rules:
+      # Request rate per second
+      - record: job:app_requests:rate1m
+        expr: rate(app_requests_total[1m])
+      
+      - record: job:app_requests:rate5m
+        expr: rate(app_requests_total[5m])
+      
+      # Error rate
+      - record: job:app_errors:rate1m
+        expr: rate(app_errors_total[1m])
+      
+      - record: job:app_errors:rate5m
+        expr: rate(app_errors_total[5m])
+      
+      # Response time quantiles
+      - record: job:app_request_duration:p50
+        expr: histogram_quantile(0.50, rate(app_request_duration_seconds_bucket[5m]))
+      
+      - record: job:app_request_duration:p95
+        expr: histogram_quantile(0.95, rate(app_request_duration_seconds_bucket[5m]))
+      
+      - record: job:app_request_duration:p99
+        expr: histogram_quantile(0.99, rate(app_request_duration_seconds_bucket[5m]))
+      
+      # Data processing rate
+      - record: job:app_data_processing:rate1m
+        expr: rate(app_data_points_processed_total[1m])
+      
+      # Aggregate CPU usage across instances
+      - record: job:system_cpu:avg
+        expr: avg(system_cpu_usage_percent) by (job)
+      
+      # Aggregate memory usage across instances
+      - record: job:system_memory:avg
+        expr: avg(system_memory_usage_percent) by (job)

@@ -1,0 +1,152 @@
+groups:
+  - name: system_alerts
+    interval: 30s
+    rules:
+      # Critical CPU Alert
+      - alert: HighCPUUsage
+        expr: system_cpu_usage_percent > 90
+        for: 5m
+        labels:
+          severity: critical
+          component: system
+        annotations:
+          summary: "Critical CPU usage on {{ $labels.instance }}"
+          description: "CPU usage is {{ $value }}% (threshold: 90%)"
+          
+      # Warning CPU Alert
+      - alert: ElevatedCPUUsage
+        expr: system_cpu_usage_percent > 80
+        for: 10m
+        labels:
+          severity: warning
+          component: system
+        annotations:
+          summary: "Elevated CPU usage on {{ $labels.instance }}"
+          description: "CPU usage is {{ $value }}% (threshold: 80%)"
+      
+      # Critical Memory Alert
+      - alert: HighMemoryUsage
+        expr: system_memory_usage_percent > 95
+        for: 3m
+        labels:
+          severity: critical
+          component: system
+        annotations:
+          summary: "Critical memory usage on {{ $labels.instance }}"
+          description: "Memory usage is {{ $value }}% (threshold: 95%)"
+      
+      # Warning Memory Alert
+      - alert: ElevatedMemoryUsage
+        expr: system_memory_usage_percent > 85
+        for: 5m
+        labels:
+          severity: warning
+          component: system
+        annotations:
+          summary: "Elevated memory usage on {{ $labels.instance }}"
+          description: "Memory usage is {{ $value }}% (threshold: 85%)"
+      
+      # Disk Space Alert
+      - alert: LowDiskSpace
+        expr: system_disk_usage_percent{mount_point="/"} > 90
+        for: 5m
+        labels:
+          severity: critical
+          component: system
+        annotations:
+          summary: "Low disk space on {{ $labels.instance }}"
+          description: "Disk usage is {{ $value }}% (threshold: 90%)"
+
+  - name: application_alerts
+    interval: 30s
+    rules:
+      # High Error Rate
+      - alert: HighErrorRate
+        expr: rate(app_errors_total[5m]) > 5
+        for: 2m
+        labels:
+          severity: critical
+          component: application
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate is {{ $value }} errors/sec (threshold: 5)"
+      
+      # Elevated Error Rate
+      - alert: ElevatedErrorRate
+        expr: rate(app_errors_total[5m]) > 2
+        for: 5m
+        labels:
+          severity: warning
+          component: application
+        annotations:
+          summary: "Elevated error rate detected"
+          description: "Error rate is {{ $value }} errors/sec (threshold: 2)"
+      
+      # Slow Response Time
+      - alert: SlowResponseTime
+        expr: histogram_quantile(0.95, rate(app_request_duration_seconds_bucket[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+          component: application
+        annotations:
+          summary: "Slow API response time"
+          description: "P95 response time is {{ $value }}s (threshold: 1s)"
+      
+      # High Queue Length
+      - alert: HighQueueLength
+        expr: app_queue_length > 100
+        for: 5m
+        labels:
+          severity: warning
+          component: application
+        annotations:
+          summary: "High processing queue length"
+          description: "Queue length is {{ $value }} items (threshold: 100)"
+      
+      # Low Success Rate
+      - alert: LowSuccessRate
+        expr: app_success_rate_percent < 90
+        for: 5m
+        labels:
+          severity: critical
+          component: application
+        annotations:
+          summary: "Low success rate"
+          description: "Success rate is {{ $value }}% (threshold: 90%)"
+      
+      # Service Down
+      - alert: ServiceDown
+        expr: up{job="app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          component: availability
+        annotations:
+          summary: "Service is down"
+          description: "The monitoring app on {{ $labels.instance }} is down"
+
+  - name: performance_alerts
+    interval: 30s
+    rules:
+      # High Request Rate
+      - alert: HighRequestRate
+        expr: rate(app_requests_total[1m]) > 1000
+        for: 5m
+        labels:
+          severity: info
+          component: performance
+        annotations:
+          summary: "High request rate"
+          description: "Request rate is {{ $value }} req/sec"
+      
+      # Low Data Processing Rate
+      - alert: LowDataProcessingRate
+        expr: rate(app_data_points_processed_total[5m]) < 20
+        for: 10m
+        labels:
+          severity: warning
+          component: performance
+        annotations:
+          summary: "Low data processing rate"
+          description: "Processing rate is {{ $value }} points/sec (expected: >20)"
